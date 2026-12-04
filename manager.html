@@ -263,7 +263,7 @@ tr.sinsa-total td{background:#7B3FA0;color:#fff;font-weight:700;font-size:14px;}
       </div>
       <div class="modal-field"><label>配送日</label><input type="date" id="m-date"></div>
       <div class="modal-field"><label>タンク</label><select id="m-tank" onchange="onMTankChange()"><option value="-">-(紙袋製品)</option><option value="11">11(育成)</option><option value="12">12(育成)</option><option value="21">21(母豚)</option><option value="22">22(母豚)</option><option value="23">23(母豚)</option><option value="24">24(母豚)</option><option value="25">25(母豚)</option><option value="26">26(母豚)</option><option value="27">27(母豚)</option><option value="28">28(母豚)</option><option value="29">29(母豚)</option><option value="30">30(母豚)</option><option value="31">31(分娩)</option><option value="32">32(分娩)</option><option value="33">33(分娩)</option><option value="34">34(分娩)</option><option value="35">35(分娩)</option><option value="36">36(分娩)</option><option value="37">37(分娩)</option><option value="38">38(分娩)</option><option value="41">41(子豚)</option><option value="42">42(子豚)</option><option value="43">43(子豚)</option><option value="44">44(子豚)</option></select></div>
-      <div class="modal-field"><label>銘柄</label><select id="m-brand" onchange="onMBrandChange()"><option value="シンサウメイク">シンサウメイク</option><option value="たから母豚">たから母豚</option><option value="たから授乳">たから授乳</option><option value="たから12">たから12</option><option value="たから20PL">たから20PL</option><option value="たから40PL">たから40PL</option><option value="たから70PL">たから70PL</option><option value="ママコロ餌付">ママコロ餌付</option><option value="ママコロ前期">ママコロ前期</option><option value="ミュー前期">ミュー前期</option><option value="九州やまとX">九州やまとX</option></select></div>
+      <div class="modal-field"><label>銘柄</label><select id="m-brand" onchange="onMBrandChange()"><option value="シンサウメイク">シンサウメイク</option><option value="たから母豚">たから母豚</option><option value="たから授乳">たから授乳</option><option value="たから12">たから12</option><option value="たから20">たから20</option><option value="たから40PL">たから40PL</option><option value="たから70PL">たから70PL</option><option value="ママコロ餌付">ママコロ餌付</option><option value="ママコロ前期">ママコロ前期</option><option value="ミュー前期">ミュー前期</option><option value="九州やまとX">九州やまとX</option></select></div>
       <div class="modal-field"><label id="m-qty-label">数量(t)</label><input type="number" id="m-qty" min="0.5" step="0.5" placeholder="例:4"></div>
       <div class="modal-field"><label>添加剤</label>
         <select id="m-add"><option value="no">無</option><option value="yes">有</option></select>
@@ -390,19 +390,22 @@ var TANK_BRAND_LIMIT={
   '36':['たから授乳'],
   '37':['たから授乳'],
   '38':['たから授乳'],
-  '41':['たから12','たから20PL'],
-  '42':['たから12','たから20PL'],
-  '43':['たから12','たから20PL'],
-  '44':['たから12','たから20PL'],
+  '41':['たから12','たから20'],
+  '42':['たから12','たから20'],
+  '43':['たから12','たから20'],
+  '44':['たから12','たから20'],
   '50':['シンサウメイク']
 };
 var BAG_BRANDS=['ママコロ餌付','ママコロ前期','ミュー前期','九州やまとX'];
 var BRAND_MASTER={
-  '古井農場':['シンサウメイク','たから母豚','たから授乳','たから12','たから20PL','たから40PL','たから70PL','ママコロ餌付','ママコロ前期','ミュー前期','九州やまとX'],
-  '第2農場':['たから20PL','たから40PL','たから70PL'],
-  '第3農場':['たから20PL','たから40PL','たから70PL']
+  '古井農場':['シンサウメイク','たから母豚','たから授乳','たから12','たから20','たから40PL','たから70PL','ママコロ餌付','ママコロ前期','ミュー前期','九州やまとX'],
+  '第2農場':['たから20','たから40PL','たから70PL'],
+  '第3農場':['たから20','たから40PL','たから70PL']
 };
-var TANK_BRANDS=['たから12','たから20PL','たから40PL','たから70PL','たから母豚','たから授乳','シンサウメイク'];
+var TANK_BRANDS=['たから12','たから20','たから40PL','たから70PL','たから母豚','たから授乳','シンサウメイク'];
+/* 旧銘柄名 → 新銘柄名（2026/12：たから20PLの使用終了、たから20へ変更）。過去の注文・注文書も新しい名前の列に表示する */
+var BRAND_ALIAS={'たから20PL':'たから20'};
+function normBrand(b){return BRAND_ALIAS[b]||b;}
 var ALL_BULK_BRANDS=TANK_BRANDS;
 var NANKU_BRANDS=TANK_BRANDS.filter(function(b){return b!=='シンサウメイク';});
 var FARM_LABELS={'古井農場':'①古井農場','第2農場':'②第2農場','第3農場':'③第3農場'};
@@ -459,7 +462,7 @@ function loadOrders(){
     btn.textContent='🔄 注文を取得';btn.disabled=false;
     if(!res||!res.orders){showToast('取得エラー');return;}
     var raw=res.orders.map(function(o,i){
-      var brand=String(o['銘柄']||'');
+      var brand=normBrand(String(o['銘柄']||''));
       var isBagItem=o['紙袋']==='紙袋';
       var qty=parseFloat(o['数量(t)'])||0;
       return{
@@ -879,7 +882,7 @@ function renderSheetHTML(trucks,orders,issueDateOverride){
     var addFontSize=totalRows<=8?'11px':totalRows<=10?'10px':'9px';
     /* バラ飼料テーブル */
     var dataRows=bulkRows.map(function(o){
-      var cols=NANKU_BRANDS.map(function(b){return b===o.brand?Number(o.qty):'';});
+      var cols=NANKU_BRANDS.map(function(b){return b===normBrand(o.brand)?Number(o.qty):'';});
       return'<tr class="'+(farmCls[o.farm]||'')+'" style="height:'+rowHeight+';">'
         +'<td></td>'
         +'<td class="change-cell" style="text-align:center;">'
@@ -895,7 +898,7 @@ function renderSheetHTML(trucks,orders,issueDateOverride){
         +'</tr>';
     }).join('');
     var totCols=NANKU_BRANDS.map(function(b){
-      var tot=bulkRows.reduce(function(s,o){return s+(o.brand===b?Number(o.qty):0);},0);
+      var tot=bulkRows.reduce(function(s,o){return s+(normBrand(o.brand)===b?Number(o.qty):0);},0);
       return'<td class="'+(tot?'qval':'')+'">'+( tot||'')+'</td>';
     }).join('');
     var nankyuEmptyCells='<td style="height:'+rowHeight+';"></td><td></td><td></td><td></td>'+NANKU_BRANDS.map(function(){return'<td></td>';}).join('')+'<td></td>';
@@ -1429,6 +1432,7 @@ function restoreOrders(i){
         /* ローカルのallOrdersに追加 */
         orders.forEach(function(o){
           o.id=String(o.id);
+          o.brand=normBrand(o.brand);
           if(!allOrders.some(function(existing){return String(existing.id)===o.id;})){
             allOrders.push(o);
           }
@@ -1716,7 +1720,7 @@ function renderSinsaSheetHTML(orders,issueDateOverride){
     /* 合計 */
     var totals={};
     brands.forEach(function(b){
-      totals[b]=rows.reduce(function(s,o){return s+(o.brand===b?Number(o.qty):0);},0);
+      totals[b]=rows.reduce(function(s,o){return s+(normBrand(o.brand)===b?Number(o.qty):0);},0);
     });
     var grandTotal=rows.reduce(function(s,o){return s+Number(o.qty);},0);
 
